@@ -9,40 +9,68 @@ private-information-removal process, and the ticket was created from that page.
 - **Type of Issue:** `Errors, problems; plus API rate-limits, Actions workflow issues, migration to GitHub`
 - **Body:** the exact text below (plain text, no attachment)
 
-**Ticket: [#5055506](https://help.github.com/support/tickets) — status: Open, priority: Normal.**
-Created 2026-11-25. Watch for GitHub's reply at the account's GitHub address; they may ask
-for more detail before they will action the server-side cleanup.
+**Ticket: [#5055506](https://help.github.com/ticket/personal/0/5055506) — status: Closed, priority: Normal.**
+Opened 2026-11-25, closed by GitHub Support. **The purge is done — see Status checks below.**
 
 ## Status checks
 
 | Checked (UTC) | `16adb4a4…` | `85e9e47a…` | Cached commit page | Ticket #5055506 |
 |---|---|---|---|---|
 | 2026-11-25 09:36 | HTTP 200 — still fetchable | HTTP 200 — still fetchable | HTTP 200 — path still rendered | Open, priority Normal, no reply yet |
+| 2026-12-05 00:23 | **HTTP 422 "No commit found for SHA"** | **HTTP 422 "No commit found for SHA"** | **HTTP 404** | **Closed** |
 
-**Result: nothing has changed yet.** Both commits are still fully reachable by direct SHA,
-the exposed line is still served verbatim, and the rendered commit page still shows the path.
-The file is still absent from `main` and still unreferenced by any branch, tag or pull request.
+### Result: the purge is complete and independently verified
 
-What was checked, and how to repeat it:
+Four independent checks, all confirming the same thing on 2026-12-05:
+
+| Probe | Result |
+|---|---|
+| `GET /repos/…/commits/<sha>` | **HTTP 422** — "No commit found for SHA" |
+| `git fetch origin <sha>` | **fatal: remote error: upload-pack: not our ref <sha>** — the server no longer holds the object |
+| `GET /repos/…/contents/tools/_inspect_exe.ps1?ref=<sha>` | **HTTP 404** — "No commit found for the ref" |
+| `GET https://github.com/…/commit/<sha>` | **HTTP 404** — 9-byte body, no path, no `_inspect_exe` |
+
+Sanity check: a live commit (`d05d6859…`) still serves **HTTP 200 / 525 KB**, so the 404s are
+specific to the two purged commits and not a site-wide artefact. All refs are intact —
+`main`, both Dependabot branches, and the `v1.0.0` / `v1.1.0` tags.
+
+GitHub Support's reply on the ticket:
+
+> Hi Ed,
+>
+> No problem! I've cleared out unreferenced commits as there are no references to the SHA
+> provided, and that link should now return a 404 error.
+>
+> Feel free to reach out again if you need anything else!
+>
+> Best Regards,
+> Israel
+> GitHub Support
+
+How to repeat the check:
 
 ```powershell
 $repo = 'isoenthusiast/orr-win-pdf'
 # 1. Is the commit object still in GitHub's storage?
 gh api "repos/$repo/commits/16adb4a46cccf00dc8648e2e9174c118eaaaca4f"
 gh api "repos/$repo/commits/85e9e47a9ba1040752a5023326d0232ab660fcf0"
-# 2. Is the exposed file still served, with the path still in it?
+# 2. Does the server still hold the object at the git protocol level? (the decisive test)
+git init -q $tmp; git -C $tmp remote add origin "https://github.com/$repo.git"
+git -C $tmp fetch --no-tags origin 16adb4a46cccf00dc8648e2e9174c118eaaaca4f
+# 3. Is the exposed file still served, with the path still in it?
 gh api "repos/$repo/contents/tools/_inspect_exe.ps1?ref=16adb4a46cccf00dc8648e2e9174c118eaaaca4f"
-# 3. Is the cached HTML view of the commit still live?
-Invoke-WebRequest -Uri "https://github.com/$repo/commit/16adb4a46cccf00dc8648e2e9174c118eaaaca4f" -UseBasicParsing
-# 4. Did anything re-reference the commits in the meantime?
+# 4. Is the cached HTML view of the commit still live?
+curl.exe -s -o NUL -w "%{http_code}" -L "https://github.com/$repo/commit/16adb4a46cccf00dc8648e2e9174c118eaaaca4f"
+# 5. Did anything re-reference the commits in the meantime?
 gh api "repos/$repo/commits/16adb4a46cccf00dc8648e2e9174c118eaaaca4f/branches-where-head"
 gh api "repos/$repo/commits/16adb4a46cccf00dc8648e2e9174c118eaaaca4f/pulls"
-# 5. The ticket itself: https://help.github.com/ticket/personal/0/5055506
+# 6. The ticket itself: https://help.github.com/ticket/personal/0/5055506
 ```
 
-The purge is complete when step 1 returns `404 Not Found` and step 3 no longer renders the
-path. Until then the exposure is public, which is expected — the server-side garbage
-collection and cached-view removal are GitHub's to perform, not something the client can do.
+Note on the status codes: for a well-formed SHA that is not a commit in the repository,
+GitHub's API answers **422 "No commit found"**, not 404. The contents endpoint and the
+HTML commit page answer **404**. `git fetch` answering **"not our ref"** is the proof that
+the object itself is gone from storage, not merely hidden from a view.
 
 ---
 
