@@ -5,6 +5,18 @@ All notable changes to **PDF Sign & Fill** are recorded here.
 The project follows [semantic versioning](https://semver.org): a *patch* fixes
 something, a *minor* adds something, a *major* changes what people rely on.
 
+## 1.2.0 — 6 December 2026
+
+### Added
+
+- **Printing.** `File ▸ Print…` (`Ctrl+P`) opens the ordinary Windows Print
+  dialog — printer, copies, page range, paper size and orientation all come
+  from Windows, so the app has no print settings of its own to keep in sync.
+  The pages printed are the flattened export, i.e. exactly what Save writes,
+  and the file you opened is never touched. Printing goes through the Windows
+  API directly (`ctypes`), so the app still has only two third-party
+  packages and the packaged `.exe` has nothing new to bundle.
+
 ## 1.1.0 — 25 November 2026
 
 ### Fixed

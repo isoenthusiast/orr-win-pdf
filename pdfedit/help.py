@@ -122,10 +122,23 @@ CONTENT: list[tuple[str, object]] = [
     ("bullet", "Signatures are placed as real images, so they stay sharp at "
                "any zoom."),
 
+    ("section", "Printing"),
+    ("para",
+     "File ▸ Print (Ctrl+P) opens the ordinary Windows print dialog, so you "
+     "pick the printer, the page range, the number of copies and the paper "
+     "the same way you would anywhere else."),
+    ("bullet", "What comes out of the printer is what Save would write: "
+               "every edit and every page turn is flattened first."),
+    ("bullet", "Printing never changes the file you opened, and it does not "
+               "mark anything as saved."),
+    ("bullet", "Pages print at their real size, shrunk only if they do not "
+               "fit the paper, and centred."),
+
     ("section", "Keyboard shortcuts"),
     ("keys", [
         ("Ctrl + O", "Open a PDF"),
         ("Ctrl + S", "Save as PDF"),
+        ("Ctrl + P", "Print"),
         ("Ctrl + Z", "Undo the last change"),
         ("Ctrl + / −", "Zoom in / out"),
         ("V", "Select tool"),

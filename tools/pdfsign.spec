@@ -59,6 +59,7 @@ a = Analysis(
     datas=[(os.path.join(ROOT, "app.ico"), ".")],
     hiddenimports=[
         "PIL.ImageTk",
+        "PIL.ImageWin",          # printing: the DIB that goes to the printer
         "PIL._tkinter_finder",
         "pymupdf.mupdf",
         "pymupdf.extra",

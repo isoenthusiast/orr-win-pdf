@@ -1,6 +1,6 @@
 # PDF Sign & Fill
 
-**Version 1.1.0** · [changelog](CHANGELOG.md) · [releases](https://github.com/isoenthusiast/orr-win-pdf/releases)
+**Version 1.2.0** · [changelog](CHANGELOG.md) · [releases](https://github.com/isoenthusiast/orr-win-pdf/releases)
 
 A small Windows desktop app to **open a PDF and sign/fill it**:
 
@@ -14,6 +14,7 @@ A small Windows desktop app to **open a PDF and sign/fill it**:
 | put text in forms to fill them | Text tool → click on the ruled line (the click is the **text baseline**, so the text lands on the line) → type in the sidebar; the text is burned into the PDF on save |
 | put a check mark or an X over the PDF | Check / Cross tools → click where the mark belongs; size and colour are configurable |
 | turn a page | rotate left / right, flip upside down / left to right — the turn is saved with the file |
+| print it | `File ▸ Print…` / `Ctrl+P` opens the ordinary Windows print dialog — printer, copies, page range and paper all come from there |
 | open PDFs | built-in viewer: page navigation, zoom, fit-to-window |
 
 Everything is flattened into the saved PDF, so the result opens in any reader
@@ -75,6 +76,21 @@ every reader.
 
 Anything you have already added travels with the page and stays upright and
 readable — it is the page underneath that turns, not your writing.
+
+### Printing
+
+`File ▸ Print…` (`Ctrl+P`) hands the document to Windows' own **Print** dialog,
+so there is nothing new to learn: pick a printer, a page range, a number of
+copies, paper size and orientation exactly as you would in any other program.
+
+What comes out of the printer is what **Save** would have written — every
+edit, and every page turn, is flattened first — so paper and file always
+agree. Printing never touches the file you opened, and it does not mark
+anything as saved.
+
+Pages are printed at their real size, shrunk only if they do not fit the
+paper, and centred. Copies and collation are left to the printer driver, which
+is what keeps a multi-copy job from coming out doubled.
 
 ### Opening PDFs
 
@@ -151,11 +167,12 @@ enough to port).
 | Edit text | double-click a text item, or select it and type in the sidebar |
 | Delete | select an item, press `Del` or right-click → Delete |
 | Undo | `Ctrl+Z` |
+| Print | `File ▸ Print…` / `Ctrl+P` |
 | Zoom | mouse wheel, or the `−` / `+` / `Fit` buttons |
 | Pages | `◀` / `▶`, the page box, or `PgUp` / `PgDn` |
 
 Keyboard shortcuts: `V` select · `T` text · `C` check · `X` cross ·
-`S` signature · `Ctrl+S` save · `Ctrl+Z` undo.
+`S` signature · `Ctrl+S` save · `Ctrl+P` print · `Ctrl+Z` undo.
 
 **Save** writes a *new* PDF (`<name>_signed.pdf`); the file you opened is
 never modified. Saving twice never applies an edit twice.
@@ -170,6 +187,7 @@ pdfedit/theme.py       colours, type scale, spacing - the design tokens
 pdfedit/widgets.py     rounded buttons, steppers, swatches, fields, tooltips
 pdfedit/icons.py       the 23 vector icons
 pdfedit/engine.py      the PDF engine (no UI imports) - overlays, export
+pdfedit/printing.py   the Windows print dialog, page rasterising, spooling
 pdfedit/transform.py   page rotation / flip maths (visible space + PDF space)
 pdfedit/help.py        the built-in guide (Help ▸ How to use)
 pdfedit/assoc.py       .pdf file association (Windows registry, per user)

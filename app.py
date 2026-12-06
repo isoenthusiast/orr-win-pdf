@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pdfedit import assoc  # noqa: E402
 from pdfedit import dnd  # noqa: E402
 from pdfedit import prefs  # noqa: E402
+from pdfedit import printing  # noqa: E402
 from pdfedit import theme  # noqa: E402
 from pdfedit.dialog import DefaultAppPrompt, DefaultAppResult  # noqa: E402
 from pdfedit.engine import (  # noqa: E402
@@ -62,7 +63,7 @@ from pdfedit.widgets import (  # noqa: E402
 )
 
 APP_TITLE = "PDF Sign & Fill"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 HANDLE = 6
 PAD = 16
 
@@ -225,6 +226,9 @@ class PdfEditorApp(tk.Tk):
         filemenu.add_command(label="Save", accelerator="Ctrl+S",
                              command=self.save)
         filemenu.add_command(label="Save As…", command=self.save_as)
+        filemenu.add_separator()
+        filemenu.add_command(label="Print…", accelerator="Ctrl+P",
+                             command=self.print_document)
         filemenu.add_separator()
         filemenu.add_command(label="Close document", command=self.close_doc)
         filemenu.add_separator()
@@ -1425,9 +1429,43 @@ class PdfEditorApp(tk.Tk):
         messagebox.showinfo("Saved", f"Wrote:\n{out}")
 
     # ==================================================================
+    # printing
+    # ==================================================================
+    def print_document(self) -> None:
+        """Send the document - edits and all - to the Windows print dialog.
+
+        Printing uses the same flattened export as Save, so the paper matches
+        what would be written to disk.  The original file is not touched and
+        nothing is marked as saved: this is a copy going to the printer.
+        """
+        if not self.doc:
+            messagebox.showinfo("Print", "Open a PDF first.")
+            return
+        self.config(cursor="watch")
+        self.update_idletasks()
+        try:
+            job = printing.print_document(self.doc, parent=self)
+        except printing.PrintError as exc:
+            messagebox.showerror("Print", str(exc))
+            return
+        except Exception as exc:
+            messagebox.showerror("Print", f"Printing failed.\n\n{exc}")
+            return
+        finally:
+            self.config(cursor="")
+        if job is None:
+            return                      # the user cancelled the dialog
+        pages = job.page_count
+        messagebox.showinfo(
+            "Print",
+            f"Sent {pages} page{'s' if pages != 1 else ''} to "
+            f"{job.printer}.")
+
+    # ==================================================================
     def _bind_keys(self) -> None:
         self.bind("<Control-o>", lambda e: self._guarded(self.open_dialog))
         self.bind("<Control-s>", lambda e: self._guarded(self.save))
+        self.bind("<Control-p>", lambda e: self._guarded(self.print_document))
         self.bind("<Control-z>", lambda e: self._guarded(self.undo))
         self.bind("<Control-plus>", lambda e: self.set_zoom(self.zoom * 1.15))
         self.bind("<Control-minus>", lambda e: self.set_zoom(self.zoom / 1.15))
@@ -1700,7 +1738,8 @@ class PdfEditorApp(tk.Tk):
         messagebox.showinfo(
             "Keyboard shortcuts",
             "V select · T text · C check · X cross · S signature\n"
-            "Ctrl+O open · Ctrl+S save · Ctrl+Z undo · Del delete\n"
+            "Ctrl+O open · Ctrl+S save · Ctrl+P print · Ctrl+Z undo\n"
+            "Del delete\n"
             "Ctrl+ / Ctrl− zoom · PgUp / PgDn page · Esc deselect\n\n"
             "The single-letter shortcuts are ignored while you are typing\n"
             "in the text field.")

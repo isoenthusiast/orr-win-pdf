@@ -521,5 +521,41 @@ class InteractionTest(ClickTestCase):
         win.destroy()
 
 
+    def test_24_ctrl_p_asks_windows_to_print(self):
+        """Ctrl+P reaches the print command - with Windows itself stubbed out."""
+        from pdfedit import printing
+        app = self.app
+        calls = []
+
+        def fake_print(doc, parent=None):
+            calls.append((doc, parent))
+            return None                    # as if the dialog had been cancelled
+
+        original = printing.print_document
+        printing.print_document = fake_print
+        try:
+            app.focus_set()                # a focused text field would swallow it
+            app.update()
+            t = self._clock
+            self._clock += 1000
+            app.event_generate("<KeyPress>", keysym="p", state=0x4, time=t)
+            app.update()
+        finally:
+            printing.print_document = original
+
+        self.assertEqual(len(calls), 1, "Ctrl+P must reach the print command")
+        self.assertIs(calls[0][0], app.doc)
+        self.assertIs(calls[0][1], app)
+
+    def test_25_the_file_menu_offers_print(self):
+        """The entry is there, with its shortcut, for people who use the menu."""
+        menu = self.app.default_menu
+        entries = [menu.entrycget(i, "label")
+                   for i in range(menu.index("end") + 1)
+                   if menu.type(i) == "command"]
+        self.assertTrue(any("Print" in label for label in entries),
+                        f"no Print entry in the File menu: {entries}")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
